@@ -1,30 +1,28 @@
-# Sales Ledger
+# JSM Ledger — Cloud setup
 
-A mobile-first sales ledger app for small businesses. Includes a dashboard, customer statements, sales and payment entry, date-filtered reports, CSV export, and shareable statements.
+JSM Ledger now supports a shared workspace model backed by Supabase: email/password authentication, shared customer and visit records, salesperson attribution, and an admin area for inviting staff and setting roles.
 
-## Run the demo
+## 1. Create the Supabase backend
 
-Open `index.html` in a modern browser. No build step or installation is required.
+1. Create a Supabase project.
+2. In **SQL Editor**, run the complete `supabase/schema.sql` file.
+3. In **Authentication → Providers**, enable Email. Configure email confirmation as desired.
+4. Copy the Project URL and the **publishable/anon key** from Project API settings into `supabase-config.js`.
+   - Never put a `service_role` or secret key in this browser app or GitHub.
+5. Upload `index.html` and `supabase-config.js` to the web root of your HTTPS website. Keep both files together.
 
-### Demo login
+## 2. First admin and shared staff
 
-- Email: `demo@salesledger.in`
-- Password: `ledger123`
+- Open the site and create your first account. From the setup screen, create the business workspace; its creator becomes the workspace admin.
+- In **Admin**, invite staff using their email address. They sign up with that same email and are automatically added to your workspace.
+- Admins can promote staff to admin or demote admins to staff. Workspace records are protected with Supabase Row Level Security.
 
-The app starts with sample Indian customer and transaction data. Data is saved in browser `localStorage` on that device. Use the avatar at the top right to sign out.
+## Data and access
 
-## Features
+Customers and ledger visits are in the cloud database and are shared across workspace members. Each visit stores its timestamp and the authenticated user who entered it. Admin access controls membership and roles. The SQL enables Row Level Security and grants access only to workspace members.
 
-- INR dashboard totals and latest transactions
-- Add customers with opening balances
-- Add sales or received payments; entry total updates from quantity × unit price
-- Customer search, balance-due/settled filters, and individual statements
-- Chronological customer transaction history with automatic net balances
-- Share statements using the device share sheet or copy-to-clipboard
-- Date-filtered reports and CSV downloads
-- Confirmation before deleting ledger entries
-- Responsive bottom navigation for mobile
+Back up your database as part of your Supabase project operations. This is a starter application; configure Supabase email delivery, domain redirects, database backups, and your business's privacy/retention practices before relying on it for production accounting.
 
-## Important security and data note
+## Local development
 
-This is a front-end demonstration. The sample email/password check is **not secure authentication**: the app has no server, user accounts, access controls, or cloud backup. Ledger data is stored unencrypted in the browser's local storage and is only available in that browser/device. Do not enter real or sensitive business/customer records until a secure backend and real authentication (for example, Supabase Auth with database row-level security) are configured. For production, also configure backups and access policies.
+Use a local static server or HTTPS host and open the site. Browser module imports and Supabase Auth redirects require a served origin; opening the HTML directly from `file://` is not supported.
